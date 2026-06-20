@@ -1,98 +1,250 @@
 import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
-
+import { Platform, StyleSheet, TouchableOpacity } from 'react-native';
+import { useState, useRef } from 'react';
 import { HelloWave } from '@/components/hello-wave';
 import ParallaxScrollView from '@/components/parallax-scroll-view';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Link } from 'expo-router';
 
-export default function HomeScreen() {
-  return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
+
+export default function HomeScreen() {
+  
+  /* counter (contains the count... siguro? AHAHAHA)*/
+  const [count, setCount] = useState(100);
+  const timerRef = useRef(null);
+
+  /*Increment and Decrement Function*/
+  const increment = () => setCount(prevCount => prevCount + 1);
+  const decrement = () => setCount(prevCount => prevCount - 1);
+  const reset = () => setCount(100);
+
+  /* Continuous loop helper functions */
+  const startAction = (actionFunction: { (): void; (): void; (): void; }) => {
+    // Avoid double intervals if user spams the press
+    if (timerRef.current) return;
+
+    // Fires instantly on initial tap down
+    actionFunction();
+
+    // Loops the function every 100ms while held down
+    timerRef.current = setInterval(actionFunction, 100);
+  };
+
+  const stopAction = () => {
+    if (timerRef.current) {
+      clearInterval(timerRef.current);
+      timerRef.current = null;
+    }
+  };
+
+  return (
+    /* parent class*/
+    <ThemedView style={styles.container}>
+
+      {/*Parent Screenn Orange*/}
+      <ThemedView style={styles.parent_container}>
+        {/* Count Container */}
+        <ThemedView style={styles.counter_container}>
+          <ThemedText style={styles.counter}>
+            {count}
+          </ThemedText>
+        </ThemedView>
+          
+          <ThemedView style={styles.what}>
+            <ThemedText style={styles.say}>
+              nipindon mo na sya ng {count} times
+            </ThemedText>
+            
+            {/* Conditional logic to display emojis and GIF when count is 67 */}
+            {count === 67 && (
+              <ThemedView style={styles.gifSection}>
+                
+                {/* GIF/Image Placeholder container */}
+                <ThemedView style={styles.gifPlaceholder}>
+
+                    <Image 
+                      source={require('@/assets/images/67.gif')} 
+                      style={styles.gifImage} 
+                    />
+                </ThemedView>
+              </ThemedView>
+            )}
+          </ThemedView>
+
+          <ThemedView style={styles.title_container} >
+            <ThemedText style={styles.counter_title}>
+              COUNTER NA MALUPET
+            </ThemedText>
+          </ThemedView>
+
+        {/*Buttons */}
+        <ThemedView style={styles.buttonRow}>
+          
+          {/* + Button */}
+          <TouchableOpacity 
+            style={[styles.button, styles.incrementBtn]} 
+            onPressIn={() => startAction(increment)}
+            onPressOut={stopAction}
+          >
+            <ThemedText style={styles.buttonSign}>+</ThemedText>
+          </TouchableOpacity>
+
+              {/* ULET (Reset) Button */}
+          <TouchableOpacity style={[styles.button, styles.resetBtn]} onPress={reset}>
+            <ThemedText style={styles.buttonSign}>ULET</ThemedText>
+          </TouchableOpacity>
+
+          {/* - Button */}
+          <TouchableOpacity 
+            style={[styles.button, styles.decrementBtn]} 
+            onPressIn={() => startAction(decrement)}
+            onPressOut={stopAction}
+          >
+            
+            <ThemedText style={styles.buttonSign}>-</ThemedText>
+          </TouchableOpacity>
+
+          
+        </ThemedView>
       </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+
+    </ThemedView>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
+  container: {
     alignItems: 'center',
-    gap: 8,
+    backgroundColor: 'white',
+    flex: 1,
   },
-  stepContainer: {
-    gap: 8,
+  parent_component: {
+    backgroundColor: 'black',
+    color: 'white',
+    bottom: 263,
+    paddingHorizontal: 15,
+    paddingVertical: 3,
+    fontWeight: 'bold',
+    borderRadius: 12,
+    fontSize: 13,
+  },
+  parent_container: {
+    alignItems: 'center',
+    borderWidth: 2,
+    borderRadius: 20,
+    width: 350,
+    height: 520, // Increased height slightly to accommodate the new GIF layout space
+    top: 230,
+    backgroundColor: "black",
+    borderColor: 'black',
+  },
+  counter_container: {
+    top: 20,
+    justifyContent: 'center', 
+    alignItems: 'center',     
+    borderColor: 'orablacknge',
+    backgroundColor:'gray',
+    borderWidth: 1,
+    width: 300,
+    height: 100,
+    borderRadius: 25,
+  },
+  counter: {
+    fontSize: 45,
+    paddingTop: 25,
+    color: 'white',
+    fontWeight: 'bold',
+  },
+  buttonRow: {
+    position: 'absolute',
+    top: 430, // Slightly adjusted to keep your layout balanced
+    flexDirection: 'row',
+    marginBottom: 20,
+    backgroundColor: 'black'
+  },
+  button: {
+    width: 70,
+    height: 70,
+    borderRadius: 35,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginHorizontal: 15,
+    elevation: 3, 
+    shadowColor: '#000', 
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+  },
+  incrementBtn: {
+    backgroundColor: '#34C759',
+  },
+  decrementBtn: {
+    backgroundColor: '#ff0000',
+  },
+  resetBtn: {
+    backgroundColor: 'orange',
+  },
+  buttonSign: {
+    color: 'white',
+    fontSize: 18,
+    fontWeight: 'bold',
+  },
+  what: {
+    top: 30,
+    padding: 20,
+    width: 300,
+    borderRadius: 25,
+    backgroundColor: 'gray',
+    alignItems: 'center', 
+  },
+  say: {
+    fontSize:18,
+    color: 'white',
+    fontWeight: 'bold',
+    textAlign: 'center', 
+  },
+  gifSection: {
+    alignItems: 'center',
+    marginTop: 10,
+    backgroundColor: 'transparent',
+    width: '100%',
+  },
+  emojiText: {
+    fontSize: 32,
     marginBottom: 8,
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  gifPlaceholder: {
+    width: 140,
+    height: 100,
+    backgroundColor: '#444',
+    borderWidth: 2,
+    borderColor: 'orange',
+    borderStyle: 'dashed',
+    borderRadius: 15,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
+  placeholderText: {
+    color: '#aaa',
+    fontSize: 11,
+    fontWeight: 'bold',
+    textAlign: 'center',
+  },
+  gifImage: {
+    width: '100%',
+    height: '100%',
+    borderRadius: 13,
+  },
+  title_container: {
+    top: 45,
+    backgroundColor: 'black'
+  },
+  counter_title: {
+    fontSize: 20,
+    paddingTop: 10,
+    color: 'white',
+    fontWeight: 'bold'
+  }
 });
